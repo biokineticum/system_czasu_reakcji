@@ -1889,7 +1889,7 @@ const DEFAULT_CONFIG = Object.freeze({
   profile: "standard",
   practiceEnabled: true,
   audioEnabled: true,
-  seed: 42,
+  seed: null,
   participantId: "BADANY-01",
   testTrialsCount: null,
 });
@@ -1909,17 +1909,19 @@ function sanitizeTestTrialsCount(rawCount) {
   return parsed;
 }
 function sanitizeSeed(rawSeed) {
+  if (rawSeed === null || rawSeed === undefined) return null;
   if (typeof rawSeed === "number") {
-    if (!Number.isFinite(rawSeed) || rawSeed < 0) return DEFAULT_CONFIG.seed;
+    if (!Number.isFinite(rawSeed) || rawSeed < 0) return null;
     return Math.floor(rawSeed) >>> 0;
   }
-  const text = String(rawSeed ?? "").trim();
+  const text = String(rawSeed).trim();
+  if (text === "") return null;
   if (!/^\d+$/.test(text)) {
-    return DEFAULT_CONFIG.seed;
+    return null;
   }
   const parsed = Number.parseInt(text, 10);
   if (!Number.isSafeInteger(parsed) || parsed < 0 || parsed > 4294967295) {
-    return DEFAULT_CONFIG.seed;
+    return null;
   }
   return parsed >>> 0;
 }
@@ -2245,6 +2247,7 @@ document.addEventListener("DOMContentLoaded", () => {
   let selectedModeId = "RT-S1";
 
   let session = null;
+  let activeSessionSeed = null;
   let sessionStartedAtIso = null;
   let lastSessionPayload = null;
   let tickRafId = null;
@@ -2342,7 +2345,7 @@ document.addEventListener("DOMContentLoaded", () => {
     audioCtrl.setAttribute("data-value", config.audioEnabled ? "on" : "off");
     audioCtrl.textContent = config.audioEnabled ? "Włączony" : "Wyciszony";
 
-    configControls[3].value = String(config.seed);
+    configControls[3].value = typeof config.seed === "number" ? String(config.seed) : "";
     configControls[4].value = config.participantId;
     configControls[5].value =
       typeof config.testTrialsCount === "number" ? String(config.testTrialsCount) : "";
@@ -2642,7 +2645,7 @@ document.addEventListener("DOMContentLoaded", () => {
         modeName: mode.name,
         profile: session.profile,
         participantId: config.participantId,
-        seed: config.seed,
+        seed: activeSessionSeed ?? session.seed,
         startedAt: sessionStartedAtIso,
         finishedAt: finishedAtIso,
       },
@@ -2755,10 +2758,20 @@ document.addEventListener("DOMContentLoaded", () => {
     lastFeedbackTimestampSeen = null;
     sessionStartedAtIso = new Date().toISOString();
 
+    if (typeof config.seed === "number") {
+      activeSessionSeed = config.seed;
+    } else if (typeof crypto !== "undefined" && typeof crypto.getRandomValues === "function") {
+      const buf = new Uint32Array(1);
+      crypto.getRandomValues(buf);
+      activeSessionSeed = buf[0];
+    } else {
+      activeSessionSeed = Math.floor(Math.random() * 4294967296) >>> 0;
+    }
+
     session = new ReactionTestSession({
       modeId,
       profile: config.profile,
-      seed: config.seed,
+      seed: activeSessionSeed,
       phase,
       testTrialsCount: config.testTrialsCount,
     });

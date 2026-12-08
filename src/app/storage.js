@@ -11,7 +11,7 @@ export const DEFAULT_CONFIG = Object.freeze({
   profile: "standard",
   practiceEnabled: true,
   audioEnabled: true,
-  seed: 42,
+  seed: null,
   participantId: "BADANY-01",
   testTrialsCount: null,
 });
@@ -33,17 +33,19 @@ export function sanitizeTestTrialsCount(rawCount) {
 }
 
 export function sanitizeSeed(rawSeed) {
+  if (rawSeed === null || rawSeed === undefined) return null;
   if (typeof rawSeed === "number") {
-    if (!Number.isFinite(rawSeed) || rawSeed < 0) return DEFAULT_CONFIG.seed;
+    if (!Number.isFinite(rawSeed) || rawSeed < 0) return null;
     return Math.floor(rawSeed) >>> 0;
   }
-  const text = String(rawSeed ?? "").trim();
+  const text = String(rawSeed).trim();
+  if (text === "") return null;
   if (!/^\d+$/.test(text)) {
-    return DEFAULT_CONFIG.seed;
+    return null;
   }
   const parsed = Number.parseInt(text, 10);
   if (!Number.isSafeInteger(parsed) || parsed < 0 || parsed > 4294967295) {
-    return DEFAULT_CONFIG.seed;
+    return null;
   }
   return parsed >>> 0;
 }

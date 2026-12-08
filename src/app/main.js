@@ -258,6 +258,7 @@ document.addEventListener("DOMContentLoaded", () => {
   let selectedModeId = "RT-S1";
 
   let session = null;
+  let activeSessionSeed = null;
   let sessionStartedAtIso = null;
   let lastSessionPayload = null;
   let tickRafId = null;
@@ -355,7 +356,7 @@ document.addEventListener("DOMContentLoaded", () => {
     audioCtrl.setAttribute("data-value", config.audioEnabled ? "on" : "off");
     audioCtrl.textContent = config.audioEnabled ? "Włączony" : "Wyciszony";
 
-    configControls[3].value = String(config.seed);
+    configControls[3].value = typeof config.seed === "number" ? String(config.seed) : "";
     configControls[4].value = config.participantId;
     configControls[5].value =
       typeof config.testTrialsCount === "number" ? String(config.testTrialsCount) : "";
@@ -655,7 +656,7 @@ document.addEventListener("DOMContentLoaded", () => {
         modeName: mode.name,
         profile: session.profile,
         participantId: config.participantId,
-        seed: config.seed,
+        seed: activeSessionSeed ?? session.seed,
         startedAt: sessionStartedAtIso,
         finishedAt: finishedAtIso,
       },
@@ -768,10 +769,20 @@ document.addEventListener("DOMContentLoaded", () => {
     lastFeedbackTimestampSeen = null;
     sessionStartedAtIso = new Date().toISOString();
 
+    if (typeof config.seed === "number") {
+      activeSessionSeed = config.seed;
+    } else if (typeof crypto !== "undefined" && typeof crypto.getRandomValues === "function") {
+      const buf = new Uint32Array(1);
+      crypto.getRandomValues(buf);
+      activeSessionSeed = buf[0];
+    } else {
+      activeSessionSeed = Math.floor(Math.random() * 4294967296) >>> 0;
+    }
+
     session = new ReactionTestSession({
       modeId,
       profile: config.profile,
-      seed: config.seed,
+      seed: activeSessionSeed,
       phase,
       testTrialsCount: config.testTrialsCount,
     });
