@@ -1,0 +1,325 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>System Badania Czasu Reakcji — Prototyp VTS (Klawiatura)</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <div id="app-root" data-testid="app-root" data-screen="menu">
+    <header class="app-header">
+      <div class="header-brand">
+        <span class="brand-badge">VTS-KL</span>
+        <div>
+          <h1 class="brand-title">System Badania Czasu Reakcji</h1>
+          <p class="brand-subtitle">Prototyp badawczy wzorowany na logice sprzętu Vienna Test System (obsługa klawiaturą)</p>
+        </div>
+      </div>
+      <div class="header-meta">
+        <span class="meta-pill" data-testid="profile-badge">Standardowy (badawczy)</span>
+        <span class="meta-pill meta-pill-muted" data-testid="participant-badge">Badany: BADANY-01</span>
+        <span class="meta-pill meta-pill-muted" data-testid="audio-badge">Dźwięk: Włączony</span>
+      </div>
+    </header>
+
+    <main class="app-main">
+      <!-- EKRAN: MENU GŁÓWNE -->
+      <section id="screen-menu" class="screen-section" aria-label="Menu główne">
+        <div class="section-header">
+          <h2>Wybór procedury badawczej</h2>
+          <p class="section-lead">
+            Nawigacja wyłącznie klawiaturą: użyj strzałek <kbd>↑</kbd> / <kbd>↓</kbd> lub klawiszy <kbd>1</kbd>–<kbd>5</kbd>, zatwierdź klawiszem <kbd>ENTER</kbd>.
+          </p>
+        </div>
+
+        <ul class="menu-list" data-testid="menu-list" role="listbox" aria-label="Lista trybów testowych">
+          <li class="menu-item" data-testid="mode-item-RT-S1" data-item-id="RT-S1" role="option" aria-selected="true" tabindex="-1">
+            <span class="menu-index">1</span>
+            <div class="menu-item-body">
+              <div class="menu-item-title">Prosty czas reakcji z kluczem spoczynkowym (RT-S1)</div>
+              <div class="menu-item-desc">Wzorzec VTS RT Form S1 — rozdzielenie czasu reakcji (RT) i motorycznego (MT) kluczem SPACJA + cel D.</div>
+            </div>
+            <span class="menu-item-tag">ENTER</span>
+          </li>
+
+          <li class="menu-item" data-testid="mode-item-RT-S3" data-item-id="RT-S3" role="option" aria-selected="false" tabindex="-1">
+            <span class="menu-index">2</span>
+            <div class="menu-item-body">
+              <div class="menu-item-title">Czas reakcji z wyborem — wzrok i dźwięk (RT-S3)</div>
+              <div class="menu-item-desc">Wzorzec VTS RT Form S3/S4 — klucz spoczynkowy SPACJA, dwa cele wzrokowo-akustyczne (D / F) oraz dystraktor.</div>
+            </div>
+            <span class="menu-item-tag">ENTER</span>
+          </li>
+
+          <li class="menu-item" data-testid="mode-item-INHIB-GNG" data-item-id="INHIB-GNG" role="option" aria-selected="false" tabindex="-1">
+            <span class="menu-index">3</span>
+            <div class="menu-item-body">
+              <div class="menu-item-title">Test hamowania reakcji Go / No-Go (INHIB-GNG)</div>
+              <div class="menu-item-desc">Wzorzec VTS INHIB Form S3/S13 — szybka reakcja SPACJĄ na bodziec GO i powstrzymanie się przy bodźcu NO-GO.</div>
+            </div>
+            <span class="menu-item-tag">ENTER</span>
+          </li>
+
+          <li class="menu-item" data-testid="mode-item-DT-STRESS" data-item-id="DT-STRESS" role="option" aria-selected="false" tabindex="-1">
+            <span class="menu-index">4</span>
+            <div class="menu-item-body">
+              <div class="menu-item-title">Złożony test reaktywności pod presją — Determinacji (DT-STRESS)</div>
+              <div class="menu-item-desc">Wzorzec VTS DT Form S1 (adaptacyjny) — 5 kolorów (S, D, F, J, K), 2 tony (R, U) i 2 pedały nożne (V, N).</div>
+            </div>
+            <span class="menu-item-tag">ENTER</span>
+          </li>
+
+          <li class="menu-item menu-item-diag" data-testid="mode-item-DIAGNOSTICS" data-item-id="DIAGNOSTICS" role="option" aria-selected="false" tabindex="-1">
+            <span class="menu-index">5</span>
+            <div class="menu-item-body">
+              <div class="menu-item-title">Diagnostyka panelu i mapowania klawiszy</div>
+              <div class="menu-item-desc">Odpowiednik testu sprzętowego VTS — weryfikacja wszystkich 10 wirtualnych przycisków, pedałów i generatora tonów.</div>
+            </div>
+            <span class="menu-item-tag">ENTER</span>
+          </li>
+        </ul>
+
+        <div class="menu-actions-bar">
+          <div class="shortcut-hint" data-testid="open-config-hint">
+            <kbd>C</kbd> — Konfiguracja badawcza (profil, faza próbna, dźwięk, ziarno, identyfikator badanego)
+          </div>
+        </div>
+
+        <section class="history-panel" id="history-panel" hidden>
+          <h3>Ostatnie sesje badawcze</h3>
+          <div id="history-list" class="history-list"></div>
+        </section>
+      </section>
+
+      <!-- EKRAN: KONFIGURACJA BADAWCZA -->
+      <section id="screen-config" class="screen-section" aria-label="Konfiguracja badawcza" hidden>
+        <div class="section-header">
+          <h2>Konfiguracja badawcza</h2>
+          <p class="section-lead">
+            Nawigacja: <kbd>↑</kbd> / <kbd>↓</kbd> lub <kbd>TAB</kbd>. Zmiana przełączników: <kbd>←</kbd> / <kbd>→</kbd> lub <kbd>SPACJA</kbd>. Zapis i powrót: <kbd>ENTER</kbd> lub <kbd>ESC</kbd>.
+          </p>
+        </div>
+
+        <div class="config-grid">
+          <div class="config-row" data-config-index="0" data-focused="true">
+            <div class="config-label">
+              <strong>Profil czasowy badania</strong>
+              <span>Określa liczbę prób oraz czasy trwania okresów oczekiwania.</span>
+            </div>
+            <div
+              class="config-control config-toggle"
+              data-testid="config-profile-toggle"
+              data-value="standard"
+              data-focused="true"
+              tabindex="0"
+              role="button"
+            >
+              Standardowy (badawczy)
+            </div>
+          </div>
+
+          <div class="config-row" data-config-index="1" data-focused="false">
+            <div class="config-label">
+              <strong>Faza próbna (trening)</strong>
+              <span>Krótka seria zapoznawcza z informacją zwrotną przed testem właściwym.</span>
+            </div>
+            <div
+              class="config-control config-toggle"
+              data-testid="config-practice-toggle"
+              data-value="on"
+              data-focused="false"
+              tabindex="0"
+              role="button"
+            >
+              Włączona
+            </div>
+          </div>
+
+          <div class="config-row" data-config-index="2" data-focused="false">
+            <div class="config-label">
+              <strong>Generator dźwięku (Web Audio)</strong>
+              <span>Odtwarzanie tonów bodźcowych (350, 400, 1000, 1100 Hz) i sygnałów diagnostycznych.</span>
+            </div>
+            <div
+              class="config-control config-toggle"
+              data-testid="config-audio-toggle"
+              data-value="on"
+              data-focused="false"
+              tabindex="0"
+              role="button"
+            >
+              Włączony
+            </div>
+          </div>
+
+          <div class="config-row" data-config-index="3" data-focused="false">
+            <div class="config-label">
+              <label for="config-seed-input">Ziarno generatora losowego (Seed)</label>
+              <span>Liczba całkowita &ge; 0 zapewniająca powtarzalną sekwencję bodźców.</span>
+            </div>
+            <input
+              id="config-seed-input"
+              class="config-control config-input"
+              data-testid="config-seed-input"
+              data-focused="false"
+              type="text"
+              inputmode="numeric"
+              autocomplete="off"
+              value="42"
+            >
+          </div>
+
+          <div class="config-row" data-config-index="4" data-focused="false">
+            <div class="config-label">
+              <label for="config-participant-input">Identyfikator badanego</label>
+              <span>Kod uczestnika dołączany do podsumowania i eksportu CSV/JSON.</span>
+            </div>
+            <input
+              id="config-participant-input"
+              class="config-control config-input"
+              data-testid="config-participant-input"
+              data-focused="false"
+              type="text"
+              autocomplete="off"
+              value="BADANY-01"
+            >
+          </div>
+
+          <div class="config-row config-row-actions" data-config-index="5" data-focused="false">
+            <button
+              type="button"
+              class="config-control config-back-btn"
+              data-testid="config-back-btn"
+              data-focused="false"
+            >
+              Zapisz i wróć do menu
+            </button>
+          </div>
+        </div>
+      </section>
+
+      <!-- EKRAN: DIAGNOSTYKA PANELU VTS -->
+      <section id="screen-diagnostics" class="screen-section" aria-label="Diagnostyka panelu VTS" hidden>
+        <div class="section-header">
+          <h2>Diagnostyka wirtualnego panelu VTS</h2>
+          <p class="section-lead">
+            Naciśnij dowolny z 10 mapowanych klawiszy (<kbd>SPACJA</kbd>, <kbd>S</kbd>, <kbd>D</kbd>, <kbd>F</kbd>, <kbd>J</kbd>, <kbd>K</kbd>, <kbd>R</kbd>, <kbd>U</kbd>, <kbd>V</kbd>, <kbd>N</kbd>), aby sprawdzić rejestrację zdarzeń i generator tonów. Powrót: <kbd>ESC</kbd>.
+          </p>
+        </div>
+
+        <div class="virtual-vts-panel" data-testid="virtual-vts-panel"></div>
+
+        <div class="diagnostics-log-box">
+          <h3>Dziennik zdarzeń panelu</h3>
+          <div class="diagnostics-log" data-testid="diagnostics-log" aria-live="polite">
+            Oczekiwanie na naciśnięcie klawisza panelu VTS...
+          </div>
+        </div>
+      </section>
+
+      <!-- EKRAN: INSTRUKCJA PRZED TESTEM -->
+      <section id="screen-instructions" class="screen-section" aria-label="Instrukcja procedury testowej" hidden>
+        <div class="instructions-card">
+          <h2 data-testid="instructions-title">Instrukcja procedury</h2>
+          <div class="instructions-body" data-testid="instructions-body"></div>
+          <div class="instructions-keymap" data-testid="instructions-keymap"></div>
+          <div class="instructions-footer">
+            <span class="action-pill action-pill-primary"><kbd>ENTER</kbd> — Rozpocznij procedurę</span>
+            <span class="action-pill"><kbd>ESC</kbd> — Powrót do menu głównego</span>
+          </div>
+        </div>
+      </section>
+
+      <!-- EKRAN: FAZA PRÓBNA / FAZA TESTOWA -->
+      <section id="screen-runner" class="screen-section runner-section" aria-label="Wykonywanie testu" hidden>
+        <div class="runner-topbar">
+          <div class="runner-mode-name" id="runner-mode-name"></div>
+          <div class="runner-phase-badge" id="runner-phase-badge"></div>
+          <div class="trial-counter" data-testid="trial-counter">Próba 1 / 1</div>
+        </div>
+
+        <div class="trial-prompt" data-testid="trial-prompt" aria-live="polite">
+          Przygotuj się...
+        </div>
+
+        <div
+          class="stimulus-stage"
+          data-testid="stimulus-stage"
+          data-phase="WAITING_REST"
+          data-stimulus-id="none"
+          data-expected-code=""
+        >
+          <div class="stimulus-visual" id="stimulus-visual"></div>
+        </div>
+
+        <div class="practice-feedback" data-testid="practice-feedback" aria-live="polite" hidden></div>
+
+        <div class="runner-footer-hint">
+          <span><kbd>ESC</kbd> — Przerwij sesję i wróć do menu głównego</span>
+        </div>
+      </section>
+
+      <!-- EKRAN: PODSUMOWANIE FAZY PRÓBNEJ -->
+      <section id="screen-practice-done" class="screen-section" aria-label="Koniec fazy próbnej" hidden>
+        <div class="practice-done-card">
+          <h2>Faza próbna zakończona</h2>
+          <p class="section-lead">
+            Zapoznałeś się z mechaniką testu. Właściwa faza badawcza nie wyświetla podpowiedzi ani komunikatów o błędach po próbach.
+          </p>
+          <div class="practice-done-stats" id="practice-done-stats"></div>
+          <div class="instructions-footer">
+            <span class="action-pill action-pill-primary"><kbd>ENTER</kbd> — Rozpocznij test właściwy</span>
+            <span class="action-pill"><kbd>R</kbd> — Powtórz fazę próbną</span>
+            <span class="action-pill"><kbd>ESC</kbd> — Powrót do menu głównego</span>
+          </div>
+        </div>
+      </section>
+
+      <!-- EKRAN: WYNIKI I EKSPORT -->
+      <section id="screen-results" class="screen-section" aria-label="Wyniki badania" hidden>
+        <div class="section-header">
+          <h2 id="results-title">Wyniki badania</h2>
+          <p class="section-lead" id="results-subtitle"></p>
+        </div>
+
+        <div class="results-summary" data-testid="results-summary"></div>
+
+        <div class="export-bar">
+          <button type="button" class="export-btn" data-testid="export-csv-btn">
+            <kbd>E</kbd> Eksportuj CSV (UTF-8)
+          </button>
+          <button type="button" class="export-btn" data-testid="export-json-btn">
+            <kbd>J</kbd> Eksportuj JSON
+          </button>
+          <span class="action-pill"><kbd>R</kbd> — Powtórz ten test</span>
+          <span class="action-pill"><kbd>ENTER</kbd> / <kbd>ESC</kbd> — Menu główne</span>
+        </div>
+
+        <div class="export-status" data-testid="export-status" aria-live="polite"></div>
+
+        <div class="results-table-wrap">
+          <table class="results-table" data-testid="results-table">
+            <thead>
+              <tr>
+                <th>Nr</th>
+                <th>Bodziec</th>
+                <th>Oczekiwany</th>
+                <th>Naciśnięty</th>
+                <th>Status</th>
+                <th>RT (ms)</th>
+                <th>MT (ms)</th>
+                <th>Całkowity (ms)</th>
+              </tr>
+            </thead>
+            <tbody id="results-table-body"></tbody>
+          </table>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <script type="module" src="src/app/main.js"></script>
+</body>
+</html>
