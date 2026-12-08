@@ -15,6 +15,7 @@ import {
   loadSessionHistory,
   sanitizeParticipantId,
   sanitizeSeed,
+  sanitizeTestTrialsCount,
   saveConfig,
 } from "./storage.js";
 
@@ -213,6 +214,7 @@ document.addEventListener("DOMContentLoaded", () => {
     document.querySelector('[data-testid="config-audio-toggle"]'),
     document.querySelector('[data-testid="config-seed-input"]'),
     document.querySelector('[data-testid="config-participant-input"]'),
+    document.querySelector('[data-testid="config-trials-input"]'),
     document.querySelector('[data-testid="config-back-btn"]'),
   ];
 
@@ -355,6 +357,8 @@ document.addEventListener("DOMContentLoaded", () => {
 
     configControls[3].value = String(config.seed);
     configControls[4].value = config.participantId;
+    configControls[5].value =
+      typeof config.testTrialsCount === "number" ? String(config.testTrialsCount) : "";
   }
 
   function setConfigFocus(index, moveDomFocus = true) {
@@ -382,6 +386,7 @@ document.addEventListener("DOMContentLoaded", () => {
       audioEnabled: config.audioEnabled,
       seed: sanitizeSeed(configControls[3].value),
       participantId: sanitizeParticipantId(configControls[4].value),
+      testTrialsCount: sanitizeTestTrialsCount(configControls[5].value),
     });
     audio.setEnabled(config.audioEnabled);
     updateHeaderBadges();
@@ -400,7 +405,7 @@ document.addEventListener("DOMContentLoaded", () => {
       config.audioEnabled = !config.audioEnabled;
       audio.setEnabled(config.audioEnabled);
       renderConfigControls();
-    } else if (idx === 5) {
+    } else if (idx === 6) {
       commitConfigAndReturnToMenu();
     }
   }
@@ -418,12 +423,16 @@ document.addEventListener("DOMContentLoaded", () => {
     selectedModeId = modeId;
     const spec = MODE_INSTRUCTIONS[modeId];
     const profileCfg = mode.profiles[config.profile] || mode.profiles.standard;
+    const effectiveTestTrials =
+      typeof config.testTrialsCount === "number"
+        ? config.testTrialsCount
+        : profileCfg.testTrials;
 
     instructionsTitle.textContent = `${mode.name} (${mode.id})`;
     instructionsBody.innerHTML = [
       `<p><strong>Wzorzec sprzętowy:</strong> ${mode.vtsRef} | <strong>Profil:</strong> ${
         config.profile === "short" ? "Skrócony (eksploracyjny)" : "Standardowy (badawczy)"
-      } (${profileCfg.testTrials} prób właściwych)</p>`,
+      } (${effectiveTestTrials} prób właściwych)</p>`,
       ...spec.paragraphs.map((p) => `<p>${p}</p>`),
     ].join("");
 
@@ -764,6 +773,7 @@ document.addEventListener("DOMContentLoaded", () => {
       profile: config.profile,
       seed: config.seed,
       phase,
+      testTrialsCount: config.testTrialsCount,
     });
 
     runnerModeName.textContent = `${mode.name} (${mode.id})`;
@@ -820,7 +830,7 @@ document.addEventListener("DOMContentLoaded", () => {
         setConfigFocus(idx, false);
       }
     });
-    if (idx <= 2 || idx === 5) {
+    if (idx <= 2 || idx === 6) {
       ctrl.addEventListener("click", () => {
         if (currentScreen === "config") {
           setConfigFocus(idx, false);

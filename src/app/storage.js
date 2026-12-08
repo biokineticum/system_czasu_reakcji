@@ -13,7 +13,24 @@ export const DEFAULT_CONFIG = Object.freeze({
   audioEnabled: true,
   seed: 42,
   participantId: "BADANY-01",
+  testTrialsCount: null,
 });
+
+export function sanitizeTestTrialsCount(rawCount) {
+  if (rawCount === null || rawCount === undefined) return null;
+  if (typeof rawCount === "number") {
+    if (!Number.isInteger(rawCount) || rawCount < 1 || rawCount > 200) return null;
+    return rawCount;
+  }
+  const text = String(rawCount).trim();
+  if (text === "") return null;
+  if (!/^\d+$/.test(text)) return null;
+  const parsed = Number.parseInt(text, 10);
+  if (!Number.isSafeInteger(parsed) || parsed < 1 || parsed > 200) {
+    return null;
+  }
+  return parsed;
+}
 
 export function sanitizeSeed(rawSeed) {
   if (typeof rawSeed === "number") {
@@ -50,6 +67,7 @@ export function sanitizeConfig(raw) {
         : DEFAULT_CONFIG.audioEnabled,
     seed: sanitizeSeed(src.seed),
     participantId: sanitizeParticipantId(src.participantId),
+    testTrialsCount: sanitizeTestTrialsCount(src.testTrialsCount),
   };
 }
 

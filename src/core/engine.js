@@ -16,6 +16,7 @@ export class ReactionTestSession {
     phase = "test",
     minValidRtMs = 100,
     customTrials = null,
+    testTrialsCount = null,
   } = {}) {
     const mode = TEST_MODES[modeId];
     if (!mode) {
@@ -40,7 +41,7 @@ export class ReactionTestSession {
           ...trial,
           index: trial.index ?? idx,
         }))
-      : generateTrials(this.modeId, this.profile, this.seed, this.phase);
+      : generateTrials(this.modeId, this.profile, this.seed, this.phase, testTrialsCount);
 
     this.status = "IDLE";
     this.subState = null;

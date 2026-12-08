@@ -294,3 +294,23 @@ test("IEEE-754 minValidRtMs boundary: tStimulus=219.9, nowMs=319.9 (99.999999999
   rtEarly.handleKeyUp("Space", 319.8);
   assert.equal(rtEarly.getTrialRecords()[0].outcome, "anticipation");
 });
+
+test("custom testTrialsCount overrides test trial count while keeping practice trials unchanged", () => {
+  const testSession = new ReactionTestSession({
+    modeId: "RT-S1",
+    profile: "standard",
+    seed: 42,
+    phase: "test",
+    testTrialsCount: 7,
+  });
+  assert.equal(testSession.trials.length, 7);
+
+  const practiceSession = new ReactionTestSession({
+    modeId: "RT-S1",
+    profile: "standard",
+    seed: 42,
+    phase: "practice",
+    testTrialsCount: 7,
+  });
+  assert.equal(practiceSession.trials.length, 3);
+});

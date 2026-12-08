@@ -187,7 +187,25 @@
             >
           </div>
 
-          <div class="config-row config-row-actions" data-config-index="5" data-focused="false">
+          <div class="config-row" data-config-index="5" data-focused="false">
+            <div class="config-label">
+              <label for="config-trials-input">Liczba prób (test właściwy)</label>
+              <span>Wpisz liczbę (1–200) lub zostaw puste, aby użyć domyślnej liczby prób dla profilu.</span>
+            </div>
+            <input
+              id="config-trials-input"
+              class="config-control config-input"
+              data-testid="config-trials-input"
+              data-focused="false"
+              type="text"
+              inputmode="numeric"
+              autocomplete="off"
+              placeholder="Domyślna z profilu"
+              value=""
+            >
+          </div>
+
+          <div class="config-row config-row-actions" data-config-index="6" data-focused="false">
             <button
               type="button"
               class="config-control config-back-btn"

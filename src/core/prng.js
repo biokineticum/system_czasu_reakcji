@@ -334,14 +334,25 @@ export function generateTrials(
   modeId,
   profile = "standard",
   seed = 42,
-  phase = "test"
+  phase = "test",
+  customCount = null
 ) {
   const mode = TEST_MODES[modeId];
   if (!mode) {
     throw new Error(`Nieznany tryb testowy: ${modeId}`);
   }
   const cfg = mode.profiles[profile] || mode.profiles.standard;
-  const count = phase === "practice" ? cfg.practiceTrials : cfg.testTrials;
+  const hasCustomTestCount =
+    phase === "test" &&
+    typeof customCount === "number" &&
+    Number.isInteger(customCount) &&
+    customCount >= 1;
+  const count =
+    phase === "practice"
+      ? cfg.practiceTrials
+      : hasCustomTestCount
+        ? Math.min(200, customCount)
+        : cfg.testTrials;
 
   const baseSeed = (Number.isFinite(Number(seed)) ? Number(seed) : 42) >>> 0;
   const phaseSalt = phase === "practice" ? 0x9e3779b9 : 0;
