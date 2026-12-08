@@ -3,7 +3,7 @@
  * w localStorage (z bezpieczną obsługą błędów).
  */
 
-const CONFIG_STORAGE_KEY = "vts_kb_config_v1";
+const CONFIG_STORAGE_KEY = "vts_kb_config_v2";
 const HISTORY_STORAGE_KEY = "vts_kb_history_v1";
 const MAX_HISTORY_ITEMS = 25;
 
